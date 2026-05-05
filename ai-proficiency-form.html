@@ -266,6 +266,7 @@
   }
   .submit-btn:hover::after { transform: translateX(0); }
   .submit-btn span { position: relative; z-index: 1; }
+  .submit-btn:disabled { cursor: wait; opacity: 0.7; }
 
   .success-msg { display: none; text-align: center; padding: 80px 32px; }
   .success-msg .big-mark { font-size: 56px; color: var(--rust); display: block; margin-bottom: 24px; animation: pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards; }
@@ -609,7 +610,7 @@
 
     <div class="submit-area">
       <p class="submit-note">Ваші відповіді допоможуть нам налаштувати курс і сформувати групи. Всі відповіді є конфіденційними.</p>
-      <button class="submit-btn" onclick="submitForm()"><span>Надіслати анкету →</span></button>
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()"><span>Надіслати анкету →</span></button>
     </div>
 
   </div>
@@ -638,14 +639,58 @@
     el.addEventListener('change', updateProgress);
     el.addEventListener('input', updateProgress);
   });
-  function submitForm() {
+
+  function valueById(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function checkedValue(name) {
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    return checked ? checked.value : '';
+  }
+
+  function checkedValues(name) {
+    return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(el => el.value);
+  }
+
+  function getFormData() {
+    return {
+      firstName: valueById('firstName'),
+      lastName: valueById('lastName'),
+      email: valueById('email'),
+      background: valueById('background'),
+      experience: valueById('experience'),
+      midjourney: checkedValue('midjourney'),
+      firefly: checkedValue('firefly'),
+      stableDiffusion: checkedValue('sd'),
+      freepikMagnific: checkedValue('freepik'),
+      otherImageToolRating: checkedValue('other_img'),
+      otherImageToolName: valueById('otherImgName'),
+      chatgpt: checkedValue('chatgpt'),
+      claude: checkedValue('claude'),
+      gemini: checkedValue('gemini'),
+      perplexity: checkedValue('perplexity'),
+      tasks: checkedValues('tasks'),
+      comfort: checkedValue('comfort'),
+      goal: valueById('goal'),
+      concern: valueById('concern'),
+      oneword: valueById('oneword')
+    };
+  }
+
+  function validateForm() {
     const firstName = document.getElementById('firstName').value.trim();
     const email = document.getElementById('email').value.trim();
     if (!firstName || !email) {
       document.getElementById('firstName').style.borderBottomColor = firstName ? '' : '#c94a2a';
       document.getElementById('email').style.borderBottomColor = email ? '' : '#c94a2a';
-      return;
+      return false;
     }
+    return true;
+  }
+
+  function showSuccess() {
     const fc = document.getElementById('formContainer');
     fc.style.transition = 'opacity 0.4s, transform 0.4s';
     fc.style.opacity = '0';
@@ -654,6 +699,27 @@
       fc.style.display = 'none';
       document.getElementById('successMsg').style.display = 'block';
     }, 400);
+  }
+
+  async function submitForm() {
+    if (!validateForm()) return;
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(getFormData())
+      });
+
+      if (!response.ok) throw new Error('Request failed');
+      showSuccess();
+    } catch (error) {
+      submitBtn.disabled = false;
+      alert('Не вдалося зберегти анкету. Перевірте, чи запущений сервер, і спробуйте ще раз.');
+    }
   }
 </script>
 </body>
