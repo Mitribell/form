@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gen AI × Design — Анкета студента</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #ffffff;
+    --cream: #ede8de;
+    --rust: #EB1C22;
+    --muted: #555555;
+    --border: #bbbbbb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.6;
+  }
+
+  .page-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 52px 32px 120px;
+  }
+
+  .header {
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 0 24px;
+    margin-bottom: 56px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .header-logo { flex-shrink: 0; max-width: 240px; }
+  .header-logo svg { width: 100%; height: auto; display: block; }
+
+  .header-subtitle {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  .header-meta { text-align: right; flex-shrink: 0; }
+
+  .header-meta .badge {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .header-meta p { font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+  .progress-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+  }
+
+  .progress-track { height: 2px; background: var(--border); margin-bottom: 48px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--rust); width: 0%; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+  .section {
+    margin-bottom: 60px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.2s; }
+  .section:nth-child(3) { animation-delay: 0.3s; }
+  .section:nth-child(4) { animation-delay: 0.4s; }
+  .section:nth-child(5) { animation-delay: 0.5s; }
+
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num { font-size: 12px; color: var(--rust); font-weight: 600; min-width: 24px; }
+  .section-title { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); font-weight: 600; }
+
+  .field-group { margin-bottom: 22px; }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  input[type="text"], input[type="email"], select, textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    font-weight: 400;
+  }
+
+  input[type="text"]:focus, input[type="email"]:focus, select:focus, textarea:focus { border-bottom-color: var(--rust); }
+  input::placeholder, textarea::placeholder { color: var(--border); }
+  textarea { resize: vertical; min-height: 76px; line-height: 1.6; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+  .tool-grid { display: grid; gap: 0; }
+
+  .tool-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 20px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--cream);
+    transition: background 0.15s;
+  }
+  .tool-row:first-child { border-top: 1px solid var(--cream); }
+  .tool-row:hover { background: rgba(201,74,42,0.03); }
+
+  .tool-info { display: flex; align-items: center; gap: 12px; }
+
+  .tool-icon {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; background: white;
+  }
+
+  .tool-name { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+  .tool-desc { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+
+  .rating-group { display: flex; gap: 6px; align-items: center; }
+  .rating-group input[type="radio"] { display: none; }
+
+  .rating-group label {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; cursor: pointer; transition: all 0.15s;
+    margin: 0; color: var(--muted);
+    letter-spacing: 0; text-transform: none; font-weight: 400;
+  }
+
+  .rating-group input[type="radio"]:checked + label { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .rating-group label:hover { border-color: var(--rust); color: var(--rust); }
+  .rating-group input[type="radio"]:checked + label:hover { background: var(--rust); border-color: var(--rust); color: var(--paper); }
+
+  .rating-legend {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-bottom: 20px;
+    font-size: 10px; color: var(--muted); letter-spacing: 0.07em;
+  }
+  .rating-legend span::before { content: attr(data-num) ' — '; color: var(--rust); font-weight: 600; }
+
+  .check-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 0; margin-top: 12px; }
+
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--cream); cursor: pointer;
+  }
+  .check-item input[type="checkbox"] { display: none; }
+
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border); flex-shrink: 0;
+    position: relative; transition: all 0.15s;
+  }
+  .check-item input:checked ~ .check-box { background: var(--rust); border-color: var(--rust); }
+  .check-item input:checked ~ .check-box::after {
+    content: '';
+    position: absolute; top: 3px; left: 3px; width: 8px; height: 8px;
+    background: white;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+
+  .check-label { font-size: 12px; color: var(--ink); letter-spacing: 0; text-transform: none; margin-bottom: 0; }
+
+  .scale-wrap { padding: 16px 0; }
+  .scale-question { font-size: 13px; color: var(--ink); margin-bottom: 16px; line-height: 1.5; }
+  .scale-track { display: flex; }
+  .scale-track input[type="radio"] { display: none; }
+
+  .scale-track label {
+    flex: 1; text-align: center;
+    padding: 10px 4px; border: 1px solid var(--border); margin-right: -1px;
+    cursor: pointer; font-size: 12px; color: var(--muted);
+    transition: all 0.15s; letter-spacing: 0; text-transform: none; margin-bottom: 0;
+  }
+  .scale-track input[type="radio"]:checked + label { background: var(--ink); color: var(--paper); border-color: var(--ink); z-index: 1; position: relative; }
+  .scale-track label:hover { background: var(--cream); color: var(--ink); }
+
+  .scale-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+
+  .submit-area {
+    margin-top: 64px; padding-top: 36px;
+    border-top: 3px solid var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+
+  .submit-note { font-size: 11px; color: var(--muted); line-height: 1.7; max-width: 380px; }
+
+  .submit-btn {
+    background: var(--ink); color: var(--paper); border: none;
+    font-family: 'Inter', sans-serif; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 16px 36px; cursor: pointer;
+    position: relative; overflow: hidden;
+    white-space: nowrap; flex-shrink: 0; font-weight: 600;
+  }
+  .submit-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--rust); transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .submit-btn:hover::after { transform: translateX(0); }
+  .submit-btn span { position: relative; z-index: 1; }
+
+  .success-msg { display: none; text-align: center; padding: 80px 32px; }
+  .success-msg .big-mark { font-size: 56px; color: var(--rust); display: block; margin-bottom: 24px; animation: pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) forwards; }
+  @keyframes pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .success-msg h2 { font-size: 26px; font-weight: 600; margin-bottom: 12px; }
+  .success-msg p { font-size: 13px; color: var(--muted); line-height: 1.8; }
+
+  .other-name-row {
+    padding: 12px 0 4px;
+    border-bottom: 1px solid var(--cream);
+  }
+  .other-name-row label { margin-bottom: 4px; }
+
+  @media (max-width: 560px) {
+    .row-2 { grid-template-columns: 1fr; }
+    .check-grid { grid-template-columns: 1fr; }
+    .header { flex-direction: column; gap: 20px; }
+    .header-meta { text-align: left; }
+    .submit-area { flex-direction: column; }
+    .header-logo { max-width: 200px; }
+    .rating-group label { width: 24px; height: 24px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <div class="header">
+    <div>
+      <div class="header-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" baseProfile="tiny" version="1.2" viewBox="0 0 1700.4 134.35">
+          <path d="M236.95,30.03c-10.62,-10.4 -24.73,-16.13 -39.75,-16.13c-15.02,0 -29.13,5.73 -39.74,16.13l-29.39,28.79l-5.24,5.76l-2.55,-2.47l-3.37,-13.02l-19.46,-19.06c-10.61,-10.4 -24.73,-16.13 -39.74,-16.13c-15.01,0 -29.12,5.73 -39.74,16.13c-10.62,10.4 -16.47,24.23 -16.47,38.93c0,14.7 5.85,28.53 16.46,38.93c10.62,10.4 24.73,16.13 39.74,16.13c15.01,0 29.13,-5.73 39.74,-16.13l28.02,-27.44l0.07,-0.07l6.36,-6.6l2.48,2.55l2.61,11.51l20.47,20.05c10.61,10.39 24.73,16.13 39.74,16.13c15.01,0 29.13,-5.73 39.75,-16.13c10.6,-10.39 16.45,-24.23 16.45,-38.93c0,-14.7 -5.85,-28.54 -16.45,-38.93m-119.35,39.37l-28.47,27.89c-7.97,7.82 -18.45,11.72 -28.92,11.72c-10.47,0 -20.95,-3.91 -28.92,-11.72c-15.95,-15.61 -15.95,-41.04 0,-56.65c15.94,-15.62 41.89,-15.62 57.84,0l28.47,27.89c0.12,0.12 0.19,0.27 0.19,0.44c0,0.17 -0.07,0.32 -0.19,0.44m106.04,27.88c-15.94,15.62 -41.89,15.62 -57.83,0l-28.48,-27.89c-0.12,-0.12 -0.19,-0.27 -0.19,-0.44c0,-0.17 0.07,-0.32 0.19,-0.44l28.48,-27.89c7.96,-7.82 18.44,-11.72 28.91,-11.72c10.47,0 20.96,3.91 28.92,11.72c15.95,15.61 15.95,41.04 0,56.65" style="fill-rule:nonzero;"/><path d="M350.12,132.59c-37.85,0 -65.85,-27.82 -65.85,-66.29c0,-38.47 28,-66.3 65.85,-66.3c32.66,0 55.83,20.76 61.37,50.01l-21.65,0c-4.92,-18.34 -19.77,-31.04 -39.72,-31.04c-24.69,0 -44.11,19.41 -44.11,47.33c0,27.92 19.41,47.33 44.11,47.33c20.04,0 35.16,-11.99 40.62,-32.3l21.56,0c-5.9,30.78 -29.52,51.26 -62.18,51.26" style="fill-rule:nonzero;"/><path d="M430.14,35.16l19.5,0l0,2.95c0,9.12 -3.22,25.05 -5.19,33.73l4.21,0c6.26,-25.77 22.54,-37.58 44.38,-37.58l3.13,0l0,18.61l-2.51,0c-27.02,0 -43.48,16.28 -43.48,51l0,26.57l-20.04,0l0,-95.28Z" style="fill-rule:nonzero;"/><path d="M502.66,82.76c0,-29.17 20.76,-49.74 49.74,-49.74c28.98,0 49.3,20.4 49.3,49.74l0,5.9l-78.46,0c1.79,15.48 13.87,26.3 29.43,26.3c13.24,0 23.08,-7.87 26.84,-16.73l20.4,0c-4.74,18.79 -21.92,34.36 -47.33,34.36c-29.17,0 -49.92,-20.67 -49.92,-49.83m78.2,-8.41c-2.6,-14.14 -14.14,-23.98 -28.54,-23.98c-14.4,0 -26.12,9.84 -28.72,23.98l57.26,0Z" style="fill-rule:nonzero;"/><path d="M715.53,112.02c-4.73,0 -7.3,-1.22 -8.36,-4.04c-0.4,-1.07 -0.59,-2.38 -0.59,-3.93l0,-38.65c0,-18 -14.4,-32.38 -42.23,-32.38c-27.83,0 -42.16,13.67 -45.54,33.28c-0.02,0.14 -0.04,0.3 -0.07,0.45l19.95,0c0.03,-0.14 0.09,-0.31 0.16,-0.45c3.15,-8.48 10.65,-15.47 25.5,-15.47c14.85,0 21.76,6.61 21.76,13.34c0,0.75 -0.1,1.48 -0.3,2.14c-0.83,2.69 -3.55,4.57 -9.99,5.63l-39.53,6.72c-11.91,2.04 -19.51,9.85 -19.51,22.71c0,17.28 13.85,31.13 35.14,31.13c3.92,0 7.58,-0.46 10.98,-1.34c0.35,-0.09 0.69,-0.18 1.03,-0.28c1.41,-0.4 2.76,-0.87 4.06,-1.42c2.72,-1.12 5.22,-2.53 7.5,-4.18c6.1,-4.43 10.61,-10.63 13.31,-17.82l4.38,0c-0.91,2.77 -1.71,5.91 -1.79,9.04c-0.13,6.51 3.18,11.37 9.86,13.17c0.6,0.17 1.23,0.3 1.88,0.41c0.34,0.07 0.69,0.11 1.05,0.17c0.94,0.12 1.93,0.18 3,0.2l12.04,0l0,-18.42l-3.68,0l-0.01,-0.01Zm-40.05,-0.04c-2.21,1.36 -4.73,2.44 -7.5,3.2c-1.3,0.37 -2.65,0.65 -4.06,0.85c-0.33,0.06 -0.68,0.09 -1.03,0.13c-1.41,0.16 -2.85,0.23 -4.35,0.23c-14.84,0 -21.74,-7.69 -21.74,-15.2c0,-4.57 2.52,-6.99 7.52,-8.06l29.15,-6.16c6.99,-1.44 11.28,-4.12 13.08,-5.99l0,12.43c0,1.79 -0.23,3.57 -0.7,5.28c-0.38,1.4 -0.92,2.76 -1.59,4.06c-0.2,0.42 -0.44,0.83 -0.68,1.24c-0.09,0.16 -0.18,0.3 -0.28,0.45c-1.87,2.96 -4.52,5.55 -7.82,7.54" style="fill-rule:nonzero;"/><rect x="802.44" y="35.16" width="20.04" height="95.28"/><path d="M917.82,35.16l-20.81,52.3l-0.58,1.46c-3.31,8.42 -5.27,17.45 -6.07,26.31l-3.77,0c-0.8,-8.87 -2.68,-18.07 -6.07,-26.49l-0.52,-1.29l-20.88,-52.3l-21.55,0l27.56,66.87l8.35,20.27l3.36,8.15l23.17,0l3.36,-8.15l4.21,-10.23l31.71,-76.9l-21.47,0Z" style="fill-rule:nonzero;"/><path d="M1040.85,82.76c0,-16.6 -6.66,-30.33 -17.6,-39.14c-0.4,-0.32 -0.79,-0.63 -1.2,-0.93c-8.23,-6.18 -18.71,-9.68 -30.5,-9.68c-11.79,0 -22.53,3.51 -30.8,9.68c-1.63,1.22 -3.19,2.55 -4.63,3.98c-9,8.8 -14.3,21.34 -14.3,36.09c0,29.16 20.76,49.82 49.91,49.82c25.42,0 42.6,-15.56 47.33,-34.35l-20.4,0c-3.75,8.86 -13.6,16.73 -26.85,16.73c-15.56,0 -27.64,-10.83 -29.42,-26.31l78.46,0l0,-5.9l0,0.01Zm-78.1,-8.41c2.59,-14.13 14.22,-23.97 28.71,-23.97c14.49,0 25.95,9.84 28.54,23.97l-57.25,0Z" style="fill-rule:nonzero;"/><path d="M1206.04,99.63l-36.94,-93.45l-1.06,-2.69l-26.31,0l-1.05,2.69l-36.34,91.86l-13.34,33.73l21.92,0l10.92,-28.53l61.82,0l10.82,28.53l22.27,0l-12.72,-32.15l0.01,0.01Zm-75.22,-14.72l15.76,-41.06c0.86,-2.25 1.64,-4.47 2.34,-6.66c1.99,-6.27 3.34,-12.32 4,-18.21l3.77,0c0.72,5.9 2.04,11.95 4.03,18.21c0.69,2.19 1.46,4.41 2.32,6.66l15.67,41.06l-47.89,0Z" style="fill-rule:nonzero;"/><path d="M1315.91,22.64l-32.29,0l0,90l32.29,0l0,19.15l-85.53,0l0,-19.15l32.3,0l0,-90l-32.3,0l0,-19.14l85.53,0l0,19.14Z" style="fill-rule:nonzero;"/><path d="M1456.61,3.91l20.94,0l0,128.3l-20.94,0l0,-56.37l-69.6,0l0,56.37l-20.94,0l0,-128.3l20.94,0l0,52.79l69.6,0l0,-52.79Z" style="fill-rule:nonzero;"/><path d="M1563.73,36.93l0,50.55c0,3.04 -0.34,5.88 -0.98,8.5c-0.22,0.99 -0.5,1.95 -0.81,2.87c-3.67,10.75 -12.77,17.08 -24.33,17.08c-0.56,0 -1.08,-0.01 -1.61,-0.05c-12.76,-0.65 -20.84,-9.33 -20.84,-23.93l0,-55.02l-20.05,0l0,59.76c0,23.71 14.14,37.67 34.98,37.67c2.06,0 4.03,-0.14 5.91,-0.41c0.54,-0.08 1.08,-0.16 1.61,-0.27c13.73,-2.49 23.01,-12.05 27.72,-26.16l4.12,0c-2.05,7.6 -4.39,16.73 -4.39,24.68l18.71,0l0,-95.27l-20.04,-0Z" style="fill-rule:nonzero;"/><path d="M1657.27,34.78c-18.61,0 -31.22,11.72 -37.04,29.17l-4.11,0c2.32,-9.49 5.19,-21.3 5.19,-30.78l0,-29.26l-20.04,0l0,128.3l18.79,0c0,-8.95 -1.89,-17.98 -3.94,-27.11l4.11,0c5.82,17.54 18.43,29.25 37.04,29.25c0.81,0 1.6,-0.02 2.39,-0.07c22.69,-1.24 40.74,-20.19 40.74,-49.76c0,-29.57 -19.32,-49.74 -43.13,-49.74m2.39,80.02c-2.85,0.91 -5.9,1.39 -9.1,1.39c-10.88,0 -20.22,-5.65 -25.26,-14.97c-2.56,-4.71 -4.01,-10.36 -4.01,-16.7c0,-18.79 12.89,-31.58 29.26,-31.58c16.37,0 29.43,12.89 29.43,31.58c0,15.16 -8.39,26.48 -20.33,30.28" style="fill-rule:nonzero;"/><path d="M823.2,14.18c0,5.91 -4.79,10.69 -10.69,10.69c-5.9,0 -10.69,-4.79 -10.69,-10.69c0,-5.9 4.79,-10.69 10.69,-10.69c5.9,0 10.69,4.79 10.69,10.69" style="fill-rule:nonzero;"/><path d="M778.01,47.88l-53.67,0l0,-15.35l53.67,0l0,15.35Zm-39.27,-38.89l19.13,-0l0,92.94c0,3.71 0.55,6.49 1.66,8.35c1.11,1.86 2.55,3.11 4.32,3.77c1.77,0.66 3.7,0.99 5.79,0.99c1.53,0 2.88,-0.11 4.03,-0.32c1.15,-0.21 2.05,-0.38 2.69,-0.51l3.45,15.8c-1.11,0.43 -2.69,0.86 -4.73,1.31c-2.04,0.45 -4.6,0.69 -7.68,0.74c-5.03,0.08 -9.72,-0.81 -14.07,-2.69c-4.35,-1.88 -7.87,-4.78 -10.55,-8.7c-2.69,-3.92 -4.03,-8.85 -4.03,-14.78l0,-96.9l-0.01,0Z" style="fill-rule:nonzero;"/>
+        </svg>
+        <div class="header-subtitle">Анкета вступника · 2026</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="badge">Когорта 2026</span>
+      <p>Заповніть до<br>першого заняття.<br>~8 хвилин.</p>
+    </div>
+  </div>
+
+  <div id="formContainer">
+
+    <div class="progress-label">
+      <span>Прогрес</span>
+      <span id="progressText">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- 01 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <span class="section-title">Про вас</span>
+      </div>
+      <div class="row-2">
+        <div class="field-group">
+          <label for="firstName">Ім'я</label>
+          <input type="text" id="firstName" placeholder="Ваше ім'я" data-required>
+        </div>
+        <div class="field-group">
+          <label for="lastName">Прізвище</label>
+          <input type="text" id="lastName" placeholder="Ваше прізвище" data-required>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="email">Електронна пошта</label>
+        <input type="email" id="email" placeholder="you@example.com" data-required>
+      </div>
+      <div class="row-2">
+        <div class="field-group">
+          <label for="background">Дизайнерський напрям</label>
+          <select id="background" data-required>
+            <option value="" disabled selected>Оберіть варіант</option>
+            <option>Графічний дизайн</option>
+            <option>UX / Продуктовий дизайн</option>
+            <option>Моушн та візуальні ефекти</option>
+            <option>Ілюстрація</option>
+            <option>Архітектура / Просторовий дизайн</option>
+            <option>Брендинг та айдентика</option>
+            <option>Мода та текстиль</option>
+            <option>Промисловий дизайн</option>
+            <option>Інша творча сфера</option>
+            <option>Не з дизайнерської галузі</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="experience">Роки досвіду</label>
+          <select id="experience" data-required>
+            <option value="" disabled selected>Оберіть варіант</option>
+            <option>Студент / 0 років</option>
+            <option>1–2 роки</option>
+            <option>3–5 років</option>
+            <option>6–10 років</option>
+            <option>10+ років</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <span class="section-title">Інструменти генерації зображень</span>
+      </div>
+
+      <div class="rating-legend">
+        <span data-num="0">Ніколи не використовував(-ла)</span>
+        <span data-num="1">Спробував(-ла) раз-двічі</span>
+        <span data-num="2">Використовую час від часу</span>
+        <span data-num="3">Регулярне використання</span>
+        <span data-num="4">Просунутий рівень</span>
+      </div>
+
+      <div class="tool-grid">
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">✦</div>
+            <div>
+              <div class="tool-name">Midjourney</div>
+              <div class="tool-desc">Генерація зображень через Discord</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="midjourney" id="mj0" value="0"><label for="mj0">0</label>
+            <input type="radio" name="midjourney" id="mj1" value="1"><label for="mj1">1</label>
+            <input type="radio" name="midjourney" id="mj2" value="2"><label for="mj2">2</label>
+            <input type="radio" name="midjourney" id="mj3" value="3"><label for="mj3">3</label>
+            <input type="radio" name="midjourney" id="mj4" value="4"><label for="mj4">4</label>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">🅰</div>
+            <div>
+              <div class="tool-name">Adobe Firefly</div>
+              <div class="tool-desc">Generative fill, текст у зображення</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="firefly" id="ff0" value="0"><label for="ff0">0</label>
+            <input type="radio" name="firefly" id="ff1" value="1"><label for="ff1">1</label>
+            <input type="radio" name="firefly" id="ff2" value="2"><label for="ff2">2</label>
+            <input type="radio" name="firefly" id="ff3" value="3"><label for="ff3">3</label>
+            <input type="radio" name="firefly" id="ff4" value="4"><label for="ff4">4</label>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">◈</div>
+            <div>
+              <div class="tool-name">Stable Diffusion</div>
+              <div class="tool-desc">Відкритий код, ComfyUI / A1111</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="sd" id="sd0" value="0"><label for="sd0">0</label>
+            <input type="radio" name="sd" id="sd1" value="1"><label for="sd1">1</label>
+            <input type="radio" name="sd" id="sd2" value="2"><label for="sd2">2</label>
+            <input type="radio" name="sd" id="sd3" value="3"><label for="sd3">3</label>
+            <input type="radio" name="sd" id="sd4" value="4"><label for="sd4">4</label>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">⬡</div>
+            <div>
+              <div class="tool-name">Freepik / Magnific</div>
+              <div class="tool-desc">AI-апскейлінг та генерація зображень</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="freepik" id="fp0" value="0"><label for="fp0">0</label>
+            <input type="radio" name="freepik" id="fp1" value="1"><label for="fp1">1</label>
+            <input type="radio" name="freepik" id="fp2" value="2"><label for="fp2">2</label>
+            <input type="radio" name="freepik" id="fp3" value="3"><label for="fp3">3</label>
+            <input type="radio" name="freepik" id="fp4" value="4"><label for="fp4">4</label>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">◇</div>
+            <div>
+              <div class="tool-name">Власний вибір</div>
+              <div class="tool-desc">Будь-який інший AI для зображень</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="other_img" id="oi0" value="0"><label for="oi0">0</label>
+            <input type="radio" name="other_img" id="oi1" value="1"><label for="oi1">1</label>
+            <input type="radio" name="other_img" id="oi2" value="2"><label for="oi2">2</label>
+            <input type="radio" name="other_img" id="oi3" value="3"><label for="oi3">3</label>
+            <input type="radio" name="other_img" id="oi4" value="4"><label for="oi4">4</label>
+          </div>
+        </div>
+        <div class="other-name-row">
+          <label for="otherImgName">Якщо обрали «Власний вибір» — вкажіть назву інструменту</label>
+          <input type="text" id="otherImgName" placeholder="Наприклад: Leonardo AI, Canva AI, Kling…">
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <span class="section-title">Мовні моделі та AI-асистенти</span>
+      </div>
+      <div class="tool-grid">
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">◐</div>
+            <div>
+              <div class="tool-name">ChatGPT</div>
+              <div class="tool-desc">Моделі OpenAI GPT</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="chatgpt" id="cg0" value="0"><label for="cg0">0</label>
+            <input type="radio" name="chatgpt" id="cg1" value="1"><label for="cg1">1</label>
+            <input type="radio" name="chatgpt" id="cg2" value="2"><label for="cg2">2</label>
+            <input type="radio" name="chatgpt" id="cg3" value="3"><label for="cg3">3</label>
+            <input type="radio" name="chatgpt" id="cg4" value="4"><label for="cg4">4</label>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">◭</div>
+            <div>
+              <div class="tool-name">Claude</div>
+              <div class="tool-desc">AI-асистент Anthropic</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="claude" id="cl0" value="0"><label for="cl0">0</label>
+            <input type="radio" name="claude" id="cl1" value="1"><label for="cl1">1</label>
+            <input type="radio" name="claude" id="cl2" value="2"><label for="cl2">2</label>
+            <input type="radio" name="claude" id="cl3" value="3"><label for="cl3">3</label>
+            <input type="radio" name="claude" id="cl4" value="4"><label for="cl4">4</label>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">✦</div>
+            <div>
+              <div class="tool-name">Gemini</div>
+              <div class="tool-desc">Мультимодальний AI від Google</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="gemini" id="gm0" value="0"><label for="gm0">0</label>
+            <input type="radio" name="gemini" id="gm1" value="1"><label for="gm1">1</label>
+            <input type="radio" name="gemini" id="gm2" value="2"><label for="gm2">2</label>
+            <input type="radio" name="gemini" id="gm3" value="3"><label for="gm3">3</label>
+            <input type="radio" name="gemini" id="gm4" value="4"><label for="gm4">4</label>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-info">
+            <div class="tool-icon">⊕</div>
+            <div>
+              <div class="tool-name">Perplexity</div>
+              <div class="tool-desc">AI-пошук та дослідження</div>
+            </div>
+          </div>
+          <div class="rating-group">
+            <input type="radio" name="perplexity" id="px0" value="0"><label for="px0">0</label>
+            <input type="radio" name="perplexity" id="px1" value="1"><label for="px1">1</label>
+            <input type="radio" name="perplexity" id="px2" value="2"><label for="px2">2</label>
+            <input type="radio" name="perplexity" id="px3" value="3"><label for="px3">3</label>
+            <input type="radio" name="perplexity" id="px4" value="4"><label for="px4">4</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <span class="section-title">Ваш процес та цілі</span>
+      </div>
+      <div class="field-group" style="margin-bottom:32px;">
+        <label>Для яких дизайнерських завдань ви вже використовували AI? (оберіть усі відповідні)</label>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" name="tasks" value="moodboards"><span class="check-box"></span><span class="check-label">Мудборди та натхнення</span></label>
+          <label class="check-item"><input type="checkbox" name="tasks" value="assets"><span class="check-box"></span><span class="check-label">Створення зображень та ресурсів</span></label>
+          <label class="check-item"><input type="checkbox" name="tasks" value="copywriting"><span class="check-box"></span><span class="check-label">Копірайтинг та концепції</span></label>
+          <label class="check-item"><input type="checkbox" name="tasks" value="prototyping"><span class="check-box"></span><span class="check-label">Прототипування та вайрфреймінг</span></label>
+          <label class="check-item"><input type="checkbox" name="tasks" value="branding"><span class="check-box"></span><span class="check-label">Брендинг та айдентика</span></label>
+          <label class="check-item"><input type="checkbox" name="tasks" value="video"><span class="check-box"></span><span class="check-label">Відео та анімація</span></label>
+          <label class="check-item"><input type="checkbox" name="tasks" value="presentation"><span class="check-box"></span><span class="check-label">Презентації та слайди</span></label>
+          <label class="check-item"><input type="checkbox" name="tasks" value="none"><span class="check-box"></span><span class="check-label">Ще не використовував(-ла)</span></label>
+        </div>
+      </div>
+      <div class="scale-wrap">
+        <div class="scale-question">Наскільки комфортно ви почуваєтесь, інтегруючи AI у творчий процес?</div>
+        <div class="scale-track">
+          <input type="radio" name="comfort" id="c1" value="1"><label for="c1">1</label>
+          <input type="radio" name="comfort" id="c2" value="2"><label for="c2">2</label>
+          <input type="radio" name="comfort" id="c3" value="3"><label for="c3">3</label>
+          <input type="radio" name="comfort" id="c4" value="4"><label for="c4">4</label>
+          <input type="radio" name="comfort" id="c5" value="5"><label for="c5">5</label>
+          <input type="radio" name="comfort" id="c6" value="6"><label for="c6">6</label>
+          <input type="radio" name="comfort" id="c7" value="7"><label for="c7">7</label>
+          <input type="radio" name="comfort" id="c8" value="8"><label for="c8">8</label>
+          <input type="radio" name="comfort" id="c9" value="9"><label for="c9">9</label>
+          <input type="radio" name="comfort" id="c10" value="10"><label for="c10">10</label>
+        </div>
+        <div class="scale-ends">
+          <span>Зовсім некомфортно</span>
+          <span>Повністю інтегровано</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <span class="section-title">Своїми словами</span>
+      </div>
+      <div class="field-group">
+        <label for="goal">Чого ви найбільше хочете навчитися або досягти на цьому курсі?</label>
+        <textarea id="goal" placeholder="Наприклад: Хочу навчитися використовувати AI у брендингових проєктах, не втрачаючи власного стилю…" rows="3"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="concern">Що вас найбільше турбує або які етичні питання виникають щодо AI в дизайні?</label>
+        <textarea id="concern" placeholder="Наприклад: Мене хвилює питання оригінальності та атрибуції AI-згенерованих робіт…" rows="3"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="oneword">Продовжте речення: «Для мене генеративний AI в дизайні — це _______»</label>
+        <input type="text" id="oneword" placeholder="інструмент / загроза / полотно / експеримент…">
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <p class="submit-note">Ваші відповіді допоможуть нам налаштувати курс і сформувати групи. Всі відповіді є конфіденційними.</p>
+      <button class="submit-btn" onclick="submitForm()"><span>Надіслати анкету →</span></button>
+    </div>
+
+  </div>
+
+  <div class="success-msg" id="successMsg">
+    <span class="big-mark">✦</span>
+    <h2>Анкету отримано.</h2>
+    <p>Дякуємо! Очікуйте лист із матеріалами для підготовки протягом 48 годин.</p>
+  </div>
+
+</div>
+
+<script>
+  function updateProgress() {
+    const required = document.querySelectorAll('[data-required]');
+    const radios = ['midjourney','firefly','sd','freepik','other_img','chatgpt','claude','gemini','perplexity','comfort'];
+    let filled = 0;
+    let total = required.length + radios.length;
+    required.forEach(el => { if (el.value && el.value.trim() !== '') filled++; });
+    radios.forEach(name => { if (document.querySelector(`input[name="${name}"]:checked`)) filled++; });
+    const pct = Math.round((filled / total) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = pct + '%';
+  }
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('change', updateProgress);
+    el.addEventListener('input', updateProgress);
+  });
+  function submitForm() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    if (!firstName || !email) {
+      document.getElementById('firstName').style.borderBottomColor = firstName ? '' : '#c94a2a';
+      document.getElementById('email').style.borderBottomColor = email ? '' : '#c94a2a';
+      return;
+    }
+    const fc = document.getElementById('formContainer');
+    fc.style.transition = 'opacity 0.4s, transform 0.4s';
+    fc.style.opacity = '0';
+    fc.style.transform = 'translateY(-16px)';
+    setTimeout(() => {
+      fc.style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    }, 400);
+  }
+</script>
+</body>
+</html>
